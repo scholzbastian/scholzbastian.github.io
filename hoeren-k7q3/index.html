@@ -28,7 +28,7 @@ button{font:inherit;border:1px solid #8884;background:var(--card);color:var(--in
 #pl input[type=range]{width:100%;margin:10px 0 2px;accent-color:var(--acc)}
 .tm{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
 .ctl{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
-.ctl button{border:none;background:none;font-size:15px;padding:8px}.ctl .big{font-size:30px;width:64px;height:64px;border-radius:50%;background:var(--acc);color:#fff}
+.ctl button{display:flex;align-items:center;border:none;color:var(--ink);background:none;font-size:15px;padding:8px}.ctl .big svg{width:30px;height:30px}.ctl .big{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:var(--acc);color:#fff}
 #sp{border:1px solid #8884;border-radius:10px;font-size:14px;min-width:56px}
 .imp{padding:4px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ib{background:var(--acc);color:#fff;border-radius:10px;padding:8px 12px;font-size:15px}#imsg{color:var(--mut);font-size:13px}.empty{color:var(--mut);padding:16px 18px}
 .msg{color:var(--mut);font-size:13px;padding:0 16px 8px}
@@ -41,16 +41,17 @@ button{font:inherit;border:1px solid #8884;background:var(--card);color:var(--in
  <input type="range" id="pos" min="0" max="1000" value="0">
  <div class="tm"><span id="cur">0:00</span><span id="dur">0:00</span></div>
  <div class="ctl">
-  <button id="prev" aria-label="Vorheriges Kapitel">⏮</button>
+  <button id="prev" aria-label="Vorheriges Kapitel"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
   <button id="b15" aria-label="15 Sekunden zurück">−15 s</button>
-  <button id="play" class="big" aria-label="Abspielen">▶</button>
+  <button id="play" class="big" aria-label="Abspielen"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
   <button id="f30" aria-label="30 Sekunden vor">+30 s</button>
-  <button id="next" aria-label="Nächstes Kapitel">⏭</button>
+  <button id="next" aria-label="Nächstes Kapitel"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
   <button id="sp">1,0×</button>
  </div>
 </div>
 <audio id="a" preload="metadata"></audio>
 <script>
+const PLAY='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 const $=id=>document.getElementById(id), A=$('a'), L=localStorage;
 let SK=[], cur=null, url=null;
 const SPEEDS=[1,1.15,1.25,1.5,1.75,2,0.9];
@@ -103,7 +104,7 @@ const save=()=>{const x=idx();if(x&&A.duration)L[key(x.s,x.i)]=JSON.stringify({t
 const skip=d=>{A.currentTime=Math.max(0,Math.min((A.duration||0),A.currentTime+d));};
 A.ontimeupdate=()=>{ if(!A.duration)return; $('pos').value=A.currentTime/A.duration*1000; $('cur').textContent=fmt(A.currentTime); $('dur').textContent='−'+fmt((A.duration-A.currentTime)/A.playbackRate);
   if((A._ls||0)+5000<Date.now()){A._ls=Date.now();save();}};
-A.onpause=()=>{save();$('play').textContent='▶';render();}; A.onplay=()=>{$('play').textContent='❚❚';A.playbackRate=+(L.rate||1);};
+A.onpause=()=>{save();$('play').innerHTML=PLAY;render();}; A.onplay=()=>{$('play').innerHTML=PAUSE;A.playbackRate=+(L.rate||1);};
 A.onended=()=>{save();go(1);};
 $('pos').oninput=e=>{if(A.duration)A.currentTime=e.target.value/1000*A.duration;};
 $('play').onclick=()=>A.paused?A.play():A.pause(); $('b15').onclick=()=>skip(-15); $('f30').onclick=()=>skip(30);
