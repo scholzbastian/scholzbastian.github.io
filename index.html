@@ -452,7 +452,7 @@ h1{position:relative;z-index:1;max-width:940px;margin:12px 0 18px;font-size:clam
 */
 const GAME_CONFIG = Object.freeze({
   "aed13": {
-    hash: "2c26d925d639ad124346af5e9830f66655be7234b6a877dc4a78a5a5ad52098d",
+    hash: "cf830153793c89f335238980bb4b0aa3214c8189a45ff5c8700195fdd73ecccb",
     url: "https://scholzbastian.github.io/AED13/"
   },
   "wachenwerk": {
@@ -460,7 +460,7 @@ const GAME_CONFIG = Object.freeze({
     url: "https://scholzbastian.github.io/wachenwerk/"
   },
   "translation": {
-    hash: "c38bfdfaa7917e507be36cd230d7ea0d4035229e3f88a084a17dce380a7f43ad",
+    hash: "28319e60856707a3e836d4e97f4399f27b9f1c6e6526181f6eb50d104b93977d",
     url: "https://scholzbastian.github.io/translation-rescue/"
   }
 });
@@ -509,7 +509,7 @@ async function unlockGame(gameId){
   try{
     const hash = await sha256(value);
     if(hash === config.hash){
-      sessionStorage.setItem("notsan_access_v2_game_" + gameId, "open");
+      sessionStorage.setItem("notsan_access_v3_game_" + gameId, "open");
       applyGameOpen(gameId);
       input.value = "";
     }else{
@@ -533,7 +533,7 @@ function applyGameOpen(gameId){
 }
 
 Object.keys(GAME_CONFIG).forEach(gameId => {
-  if(sessionStorage.getItem("notsan_access_v2_game_" + gameId) === "open") applyGameOpen(gameId);
+  if(sessionStorage.getItem("notsan_access_v3_game_" + gameId) === "open") applyGameOpen(gameId);
   document.getElementById("gameCode-" + gameId).addEventListener("keydown", event => {
     if(event.key === "Enter") unlockGame(gameId);
   });
