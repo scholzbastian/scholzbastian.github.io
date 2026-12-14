@@ -159,6 +159,10 @@ h1{position:relative;z-index:1;max-width:940px;margin:12px 0 18px;font-size:clam
 .game-aed::before{background:linear-gradient(90deg,rgba(188,52,52,.12),transparent 28%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0,rgba(255,255,255,.018) 1px,transparent 1px,transparent 7px)}
 .game-aed .tag{color:#d68b8b;border-color:#5a3333}
 
+.game-wachenwerk{border-color:#3a4640;background:linear-gradient(145deg,#0e1412,#0b100f 58%,#0b1012)}
+.game-wachenwerk::before{background:linear-gradient(135deg,rgba(115,218,160,.08),transparent 34%),repeating-linear-gradient(90deg,rgba(255,255,255,.016) 0,rgba(255,255,255,.016) 1px,transparent 1px,transparent 22px),repeating-linear-gradient(0deg,rgba(255,255,255,.016) 0,rgba(255,255,255,.016) 1px,transparent 1px,transparent 22px)}
+.game-wachenwerk .tag{color:#8fd4ad;border-color:#33503f}
+
 .game-translation{border-color:#31464d;background:linear-gradient(145deg,#0d1417,#0b1114 58%,#0a1012)}
 .game-translation::before{background:radial-gradient(circle at 87% 20%,rgba(62,132,153,.18),transparent 24%),linear-gradient(135deg,transparent 54%,rgba(77,128,144,.07))}
 .game-translation .tag{color:#8ec2d0;border-color:#31515b}
@@ -262,7 +266,7 @@ h1{position:relative;z-index:1;max-width:940px;margin:12px 0 18px;font-size:clam
 
       <div class="yearGrid">
         <button class="yearCard" type="button" onclick="openYear('1')" aria-label="1. Ausbildungsjahr öffnen">
-          <div class="yearCardTop"><span class="yearNo">01</span><span class="yearCount">1 Lernspiel</span></div>
+          <div class="yearCardTop"><span class="yearNo">01</span><span class="yearCount">2 Lernspiele</span></div>
           <div class="yearCardLabel">Ausbildungsjahr</div>
           <h3>1. Ausbildungsjahr</h3>
           <p>Grundlagen festigen, Abläufe strukturieren und erste komplexere Entscheidungen trainieren.</p>
@@ -314,7 +318,7 @@ h1{position:relative;z-index:1;max-width:940px;margin:12px 0 18px;font-size:clam
           <div class="yearHeroNo" aria-hidden="true">01</div>
           <div class="yearHeroText"><span>Ausbildungsjahr</span><h2 id="year1Title">1. Ausbildungsjahr</h2><p>Wähle ein Lernspiel und schalte es mit dem zugehörigen Zugangscode frei.</p></div>
         </div>
-        <div class="yearHeroBadge">1 Lernspiel</div>
+        <div class="yearHeroBadge">2 Lernspiele</div>
       </div>
 
       <div class="games">
@@ -343,6 +347,34 @@ h1{position:relative;z-index:1;max-width:940px;margin:12px 0 18px;font-size:clam
             <div class="gameUnlocked" id="gameOpen-aed13" hidden>
               <span class="unlockedLabel">Spiel freigeschaltet</span>
               <a class="startLink" id="gameLink-aed13" href="#" aria-label="AED 13 – Die letzte Aufzeichnung starten"><span>Spiel starten</span><span class="goArrow" aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="game game-wachenwerk" aria-labelledby="wachenwerkTitle">
+          <div class="gameTop"><span class="tag">Simulation / Planspiel</span><span class="gameCode">Rettungswache</span></div>
+          <h3 id="wachenwerkTitle">WachenWerk 3D</h3>
+          <p>Ordnet RTW, KTW und NEF den Fahrzeugnormen zu, plant eine eigene Rettungswache in 2D und 3D und überprüft sie im Wachen-Check auf Hygiene- und Alarmwege.</p>
+          <div class="gameMeta">
+            <span class="pill">1. Ausbildungsjahr</span>
+            <span class="pill">ca. 90 Min.</span>
+            <span class="pill">2–4 Personen je iPad</span>
+            <span class="pill">Normen &amp; Rettungswache</span>
+          </div>
+          <div class="gameAccess">
+            <div class="gameAccessLocked" id="gameLock-wachenwerk">
+              <div class="gameAccessTitle">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                Spielzugang freischalten
+              </div>
+              <div class="gameCodeRow">
+                <input class="gameCodeInput" id="gameCode-wachenwerk" type="password" inputmode="numeric" maxlength="8" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Zugangscode WachenWerk 3D" placeholder="••••">
+                <button class="gameUnlockBtn" type="button" onclick="unlockGame('wachenwerk')">Freigeben</button>
+              </div>
+              <div class="gameMsg" id="gameMsg-wachenwerk" role="status" aria-live="polite"></div>
+            </div>
+            <div class="gameUnlocked" id="gameOpen-wachenwerk" hidden>
+              <span class="unlockedLabel">Spiel freigeschaltet</span>
+              <a class="startLink" id="gameLink-wachenwerk" href="#" aria-label="WachenWerk 3D starten"><span>Spiel starten</span><span class="goArrow" aria-hidden="true">→</span></a>
             </div>
           </div>
         </article>
@@ -420,11 +452,15 @@ h1{position:relative;z-index:1;max-width:940px;margin:12px 0 18px;font-size:clam
 */
 const GAME_CONFIG = Object.freeze({
   "aed13": {
-    hash: "2c26d925d639ad124346af5e9830f66655be7234b6a877dc4a78a5a5ad52098d",
+    hash: "cf830153793c89f335238980bb4b0aa3214c8189a45ff5c8700195fdd73ecccb",
     url: "https://scholzbastian.github.io/AED13/"
   },
+  "wachenwerk": {
+    hash: "914c948388ae30bdb0179a2f7bc91836d6af004171af735188fc1b69c286c864",
+    url: "https://scholzbastian.github.io/wachenwerk/"
+  },
   "translation": {
-    hash: "c38bfdfaa7917e507be36cd230d7ea0d4035229e3f88a084a17dce380a7f43ad",
+    hash: "28319e60856707a3e836d4e97f4399f27b9f1c6e6526181f6eb50d104b93977d",
     url: "https://scholzbastian.github.io/translation-rescue/"
   }
 });
@@ -473,7 +509,7 @@ async function unlockGame(gameId){
   try{
     const hash = await sha256(value);
     if(hash === config.hash){
-      sessionStorage.setItem("notsan_access_v2_game_" + gameId, "open");
+      sessionStorage.setItem("notsan_access_v3_game_" + gameId, "open");
       applyGameOpen(gameId);
       input.value = "";
     }else{
@@ -497,7 +533,7 @@ function applyGameOpen(gameId){
 }
 
 Object.keys(GAME_CONFIG).forEach(gameId => {
-  if(sessionStorage.getItem("notsan_access_v2_game_" + gameId) === "open") applyGameOpen(gameId);
+  if(sessionStorage.getItem("notsan_access_v3_game_" + gameId) === "open") applyGameOpen(gameId);
   document.getElementById("gameCode-" + gameId).addEventListener("keydown", event => {
     if(event.key === "Enter") unlockGame(gameId);
   });
