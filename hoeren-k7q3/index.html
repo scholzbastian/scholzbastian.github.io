@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lernskripte">
+<meta name="theme-color" content="#12344f">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<title>Lernskripte hören</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1b2430;--mut:#667085;--acc:#12344f;--hi:#c42828}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141a;--card:#1a222c;--ink:#e8edf2;--mut:#98a2b3;--acc:#6fa8dc}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 0 0}
+header{padding:16px 18px 6px}h1{font-size:24px;margin:0}header p{margin:2px 0 0;color:var(--mut);font-size:14px}
+main{padding:8px 12px 230px}
+.sk{background:var(--card);border-radius:14px;margin:10px 0;overflow:hidden}
+.sk>button{all:unset;display:block;width:100%;padding:14px 16px;cursor:pointer;box-sizing:border-box}
+.sk>button b{font-size:18px}.sk>button span{display:block;color:var(--mut);font-size:13px}
+.tools{display:flex;gap:8px;padding:0 16px 10px;flex-wrap:wrap}.tools button{font-size:13px}
+ol{list-style:none;margin:0;padding:0;border-top:1px solid #8882}
+li{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid #8881;cursor:pointer}
+li .n{color:var(--mut);width:22px;font-variant-numeric:tabular-nums}li .t{flex:1}li .p{color:var(--mut);font-size:12px;white-space:nowrap}
+li.on{background:#12344f18}li.on .t{font-weight:600;color:var(--acc)}li.done .t{color:var(--mut)}
+button{font:inherit;border:1px solid #8884;background:var(--card);color:var(--ink);border-radius:10px;padding:6px 10px}
+#pl{position:fixed;left:0;right:0;bottom:0;background:var(--card);box-shadow:0 -4px 20px #0003;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:none}
+#pl .ti{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pl .su{color:var(--mut);font-size:13px}
+#pl input[type=range]{width:100%;margin:10px 0 2px;accent-color:var(--acc)}
+.tm{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+.ctl{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.ctl button{border:none;background:none;font-size:15px;padding:8px}.ctl .big{font-size:30px;width:64px;height:64px;border-radius:50%;background:var(--acc);color:#fff}
+#sp{border:1px solid #8884;border-radius:10px;font-size:14px;min-width:56px}
+.imp{padding:4px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ib{background:var(--acc);color:#fff;border-radius:10px;padding:8px 12px;font-size:15px}#imsg{color:var(--mut);font-size:13px}.empty{color:var(--mut);padding:16px 18px}
+.msg{color:var(--mut);font-size:13px;padding:0 16px 8px}
+</style></head><body>
+<header><h1>Lernskripte hören</h1><p>Vorbereitung für die Lehrkraft · Stimme: Amala</p></header>
+<div class="imp"><label class="ib">MP3s importieren<input type="file" id="file" accept="audio/mpeg,.mp3" multiple hidden></label><span id="imsg"></span></div>
+<main id="list"></main>
+<div id="pl">
+ <div class="ti" id="ti"></div><div class="su" id="su"></div>
+ <input type="range" id="pos" min="0" max="1000" value="0">
+ <div class="tm"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+ <div class="ctl">
+  <button id="prev" aria-label="Vorheriges Kapitel">⏮</button>
+  <button id="b15" aria-label="15 Sekunden zurück">−15 s</button>
+  <button id="play" class="big" aria-label="Abspielen">▶</button>
+  <button id="f30" aria-label="30 Sekunden vor">+30 s</button>
+  <button id="next" aria-label="Nächstes Kapitel">⏭</button>
+  <button id="sp">1,0×</button>
+ </div>
+</div>
+<audio id="a" preload="metadata"></audio>
+<script>
+const $=id=>document.getElementById(id), A=$('a'), L=localStorage;
+let SK=[], cur=null, url=null;
+const SPEEDS=[1,1.15,1.25,1.5,1.75,2,0.9];
+const fmt=t=>{t=Math.max(0,t|0);const h=t/3600|0,m=(t%3600)/60|0,s=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+// IndexedDB
+const db=new Promise((res,rej)=>{const r=indexedDB.open('lernskripte',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+const tx=async(m,fn)=>{const d=await db;return new Promise((res,rej)=>{const t=d.transaction('f',m);const q=fn(t.objectStore('f'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);});};
+// Dateiname: <Skript>_Lernskript_Audio_<NN>_<Titel>.mp3
+function parse(name){const m=/^(.*?)_Lernskript_Audio_(\d+)_(.*)\.mp3$/i.exec(name);if(!m)return null;
+  return {skript:m[1],n:+m[2],title:m[3]};}
+const skTitle=id=>{const p=id.split('_');const tp=p.slice(3,-1).join(' ')||id;return {title:tp,sub:p[0]+' '+p[1]+(p[2]?', '+p[2].replace('UE',' UE'):'')+(p.length>3?', Version '+p[p.length-1]:'')};};
+async function load(){
+  const keys=await tx('readonly',s=>s.getAllKeys())||[]; const g={};
+  keys.forEach(k=>{const x=parse(k);if(!x)return;(g[x.skript]=g[x.skript]||[]).push({...x,key:k});});
+  SK=Object.keys(g).sort().map(id=>({id,...skTitle(id),chapters:g[id].sort((a,b)=>a.n-b.n)}));
+  render();
+}
+$('file').onchange=async e=>{const fs=[...e.target.files];let ok=0,bad=[];
+  for(const f of fs){$('imsg').textContent=`Speichere ${ok+bad.length+1} von ${fs.length} …`;
+    if(!parse(f.name)){bad.push(f.name);continue;}
+    const buf=await f.arrayBuffer(); await tx('readwrite',s=>s.put(new Blob([buf],{type:'audio/mpeg'}),f.name)); ok++;}
+  $('imsg').textContent=`${ok} Kapitel gespeichert.`+(bad.length?` ${bad.length} Datei(en) nicht erkannt.`:'');
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+  e.target.value='';load();};
+const key=(s,i)=>'pos:'+SK[s].id+':'+SK[s].chapters[i].n;
+const getPos=(s,i)=>JSON.parse(L[key(s,i)]||'{"t":0,"d":0}');
+function render(){
+  const open=JSON.parse(L.open||'{}');
+  if(!SK.length){$('list').innerHTML='<p class="empty">Noch keine Lernskripte gespeichert. Tippen Sie auf „MP3s importieren“ und wählen Sie in der Dateien-App alle MP3s eines Lernskripts aus.</p>';return;}
+  $('list').innerHTML=SK.map((k,s)=>`<section class="sk"><button onclick="tog('${k.id}')"><b>${k.title}</b><span>${k.sub} · ${k.chapters.length} Kapitel</span></button>
+  ${open[k.id]?`<div class="tools"><button onclick="reset(${s})">Fortschritt zurücksetzen</button><button onclick="del(${s})">Lernskript entfernen</button></div><ol>${k.chapters.map((c,i)=>{const p=getPos(s,i);const st=p.d?(p.t>=p.d-3?'gehört':fmt(p.t)+' / '+fmt(p.d)):'';
+   return `<li class="${cur&&cur.id==k.id&&cur.n==c.n?'on':''} ${p.d&&p.t>=p.d-3?'done':''}" onclick="play(${s},${i})"><span class="n">${c.n}</span><span class="t">${c.title}</span><span class="p">${st}</span></li>`}).join('')}</ol>`:''}</section>`).join('');
+}
+function tog(id){const o=JSON.parse(L.open||'{}');o[id]=!o[id];L.open=JSON.stringify(o);render();}
+function reset(s){SK[s].chapters.forEach((c,i)=>L.removeItem(key(s,i)));render();}
+async function del(s){if(!confirm('Lernskript „'+SK[s].title+'“ vom iPhone entfernen?'))return;for(const c of SK[s].chapters)await tx('readwrite',x=>x.delete(c.key));reset(s);load();}
+const idx=()=>{if(!cur)return null;const s=SK.findIndex(k=>k.id==cur.id);if(s<0)return null;const i=SK[s].chapters.findIndex(c=>c.n==cur.n);return i<0?null:{s,i};};
+async function play(s,i,autostart=true){
+  const k=SK[s],c=k.chapters[i]; cur={id:k.id,n:c.n}; L.last=JSON.stringify(cur);
+  const blob=await tx('readonly',x=>x.get(c.key)); if(url)URL.revokeObjectURL(url); url=URL.createObjectURL(blob);
+  A.src=url; A.playbackRate=+(L.rate||1); $('pl').style.display='block';
+  $('ti').textContent=c.n+'. '+c.title; $('su').textContent=k.title;
+  const p=getPos(s,i); A.addEventListener('loadedmetadata',()=>{A.currentTime=(p.d&&p.t<p.d-3)?p.t:0;},{once:true});
+  if(autostart) A.play();
+  if('mediaSession' in navigator) navigator.mediaSession.metadata=new MediaMetadata({title:c.n+'. '+c.title,artist:k.title,album:'Lernskripte',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+  render();
+}
+const go=d=>{const x=idx();if(!x)return;const n=x.i+d;if(n>=0&&n<SK[x.s].chapters.length)play(x.s,n);};
+const save=()=>{const x=idx();if(x&&A.duration)L[key(x.s,x.i)]=JSON.stringify({t:A.currentTime,d:A.duration});};
+const skip=d=>{A.currentTime=Math.max(0,Math.min((A.duration||0),A.currentTime+d));};
+A.ontimeupdate=()=>{ if(!A.duration)return; $('pos').value=A.currentTime/A.duration*1000; $('cur').textContent=fmt(A.currentTime); $('dur').textContent='−'+fmt((A.duration-A.currentTime)/A.playbackRate);
+  if((A._ls||0)+5000<Date.now()){A._ls=Date.now();save();}};
+A.onpause=()=>{save();$('play').textContent='▶';render();}; A.onplay=()=>{$('play').textContent='❚❚';A.playbackRate=+(L.rate||1);};
+A.onended=()=>{save();go(1);};
+$('pos').oninput=e=>{if(A.duration)A.currentTime=e.target.value/1000*A.duration;};
+$('play').onclick=()=>A.paused?A.play():A.pause(); $('b15').onclick=()=>skip(-15); $('f30').onclick=()=>skip(30);
+$('prev').onclick=()=>go(-1); $('next').onclick=()=>go(1);
+const showRate=()=>$('sp').textContent=String(+(L.rate||1)).replace('.',',')+'×'; showRate();
+$('sp').onclick=()=>{const r=+(L.rate||1);L.rate=SPEEDS[(SPEEDS.indexOf(r)+1)%SPEEDS.length];A.playbackRate=+L.rate;showRate();};
+if('mediaSession' in navigator){const ms=navigator.mediaSession;
+  ms.setActionHandler('play',()=>A.play());ms.setActionHandler('pause',()=>A.pause());
+  ms.setActionHandler('seekbackward',()=>skip(-15));ms.setActionHandler('seekforward',()=>skip(30));
+  ms.setActionHandler('previoustrack',()=>go(-1));ms.setActionHandler('nexttrack',()=>go(1));
+  try{ms.setActionHandler('seekto',d=>{A.currentTime=d.seekTime;});}catch(e){}}
+document.addEventListener('visibilitychange',save);
+load().then(()=>{const l=JSON.parse(L.last||'null');cur=l;const x=idx();if(x)play(x.s,x.i,false);else cur=null;});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script></body></html>
